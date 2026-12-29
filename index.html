@@ -1,0 +1,1135 @@
+<!doctype html>
+<html lang="bn" data-theme="ocean">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="আমার হিসাব" />
+  <title>আমার হিসাব - মাসিক আয়-ব্যয় ট্র্যাকার</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font: Noto Sans Bengali & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ===== CSS Variables for 4 Vibrant Themes ===== */
+    :root, [data-theme="ocean"] {
+      --primary: #0ea5e9;
+      --primary-dark: #0284c7;
+      --secondary: #14b8a6;
+      --accent-soft: #e0f2fe;
+      --hero-gradient: linear-gradient(135deg, #0284c7 0%, #0ea5e9 50%, #14b8a6 100%);
+      --bg-page: #f0f9ff;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --income: #10b981;
+      --income-bg: #ecfdf5;
+      --expense: #f43f5e;
+      --expense-bg: #fff1f2;
+    }
+
+    [data-theme="sunset"] {
+      --primary: #f97316;
+      --primary-dark: #ea580c;
+      --secondary: #f43f5e;
+      --accent-soft: #ffedd5;
+      --hero-gradient: linear-gradient(135deg, #ea580c 0%, #f97316 50%, #f43f5e 100%);
+      --bg-page: #fff7ed;
+      --surface: #ffffff;
+      --surface-alt: #fffbeb;
+      --text-main: #1c1917;
+      --text-muted: #78716c;
+      --border: #fed7aa;
+      --income: #16a34a;
+      --income-bg: #f0fdf4;
+      --expense: #e11d48;
+      --expense-bg: #fff1f2;
+    }
+
+    [data-theme="emerald"] {
+      --primary: #10b981;
+      --primary-dark: #059669;
+      --secondary: #06b6d4;
+      --accent-soft: #d1fae5;
+      --hero-gradient: linear-gradient(135deg, #047857 0%, #10b981 55%, #06b6d4 100%);
+      --bg-page: #ecfdf5;
+      --surface: #ffffff;
+      --surface-alt: #f0fdf4;
+      --text-main: #064e3b;
+      --text-muted: #4b5563;
+      --border: #a7f3d0;
+      --income: #059669;
+      --income-bg: #d1fae5;
+      --expense: #ef4444;
+      --expense-bg: #fef2f2;
+    }
+
+    [data-theme="royal"] {
+      --primary: #8b5cf6;
+      --primary-dark: #7c3aed;
+      --secondary: #ec4899;
+      --accent-soft: #ede9fe;
+      --hero-gradient: linear-gradient(135deg, #6d28d9 0%, #8b5cf6 50%, #ec4899 100%);
+      --bg-page: #f5f3ff;
+      --surface: #ffffff;
+      --surface-alt: #faf5ff;
+      --text-main: #1e1b4b;
+      --text-muted: #6b7280;
+      --border: #ddd6fe;
+      --income: #10b981;
+      --income-bg: #ecfdf5;
+      --expense: #e11d48;
+      --expense-bg: #fff1f2;
+    }
+
+    /* ===== Base Styles ===== */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', 'Noto Sans Bengali', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      margin: 0;
+      padding: 0;
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+
+    .hero-bg {
+      background: var(--hero-gradient);
+      transition: background 0.35s ease;
+    }
+
+    .surface-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      transition: all 0.25s ease;
+    }
+
+    .theme-btn {
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .theme-btn.active {
+      transform: scale(1.18);
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.95), 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+    .theme-choice { min-height: 48px; }
+
+    /* Smooth modal animation */
+    @keyframes slideUp {
+      from { transform: translateY(32px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .modal-sheet {
+      animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.28);
+      border-radius: 999px;
+    }
+
+    /* Toast Notification */
+    #toast {
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    /* ===== Responsive phone layout improvements ===== */
+    html {
+      width: 100%;
+      min-height: 100%;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+
+    body {
+      width: 100%;
+      min-width: 320px;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    body > .max-w-lg {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin-left: auto;
+      margin-right: auto;
+      overflow-x: clip;
+      background: var(--bg-page);
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+      touch-action: manipulation;
+    }
+
+    button {
+      min-height: 40px;
+    }
+
+    @media (max-width: 360px) {
+      header.hero-bg { padding-left: 14px; padding-right: 14px; }
+      main { padding-left: 10px !important; padding-right: 10px !important; }
+      header .relative.z-10.flex.items-center.justify-between { gap: 6px; }
+      header .relative.z-10.flex.items-center.justify-between > div:last-child { gap: 5px; padding-left: 7px; padding-right: 7px; }
+      #prevMonthBtn, #nextMonthBtn { padding-left: 7px; padding-right: 7px; font-size: 11px; }
+      section.grid.grid-cols-3 > div { padding: 8px 5px; }
+      section.grid.grid-cols-3 > div p:last-child { font-size: 12px; }
+    }
+
+    @media (min-width: 431px) {
+      body { padding-top: 18px; padding-bottom: 18px; }
+      body > .max-w-lg {
+        min-height: calc(100vh - 36px);
+        border-radius: 24px;
+        box-shadow: 0 18px 60px rgba(15, 23, 42, .16);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+
+  </style>
+</head>
+<body class="min-h-screen pb-24">
+
+  <!-- Main App Container (Mobile-First Centered) -->
+  <div class="max-w-lg mx-auto min-h-screen flex flex-col">
+
+    <!-- ===== Colorful Hero Header & Theme Switcher ===== -->
+    <header class="hero-bg text-white rounded-b-[2rem] shadow-lg px-5 pt-6 pb-8 relative overflow-hidden">
+      <!-- Decorative Bubbles -->
+      <div class="absolute -top-10 -right-10 w-36 h-36 rounded-full bg-white/10 pointer-events-none"></div>
+      <div class="absolute bottom-2 -left-8 w-28 h-28 rounded-full bg-white/10 pointer-events-none"></div>
+
+      <div class="relative z-10 flex items-center justify-between gap-2 mb-5">
+        <div>
+          <p class="text-xs font-medium text-white/80 tracking-wide">পার্সোনাল ফাইন্যান্স</p>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight flex items-center gap-2">
+            <span>💰</span> আমার হিসাব
+          </h1>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="openAboutBtn" type="button" class="px-3 py-2 rounded-xl bg-white/20 border border-white/25 text-xs font-bold" aria-label="অ্যাপ সম্পর্কে">ℹ️ About</button>
+          <button id="openSettingsBtn" type="button" class="px-3 py-2 rounded-xl bg-white/20 border border-white/25 text-xs font-bold" aria-label="সেটিংস">⚙️ সেটিংস</button>
+        </div>
+      </div>
+
+      <!-- ===== Month Selector ===== -->
+      <div class="relative z-10 flex items-center justify-between bg-white/18 backdrop-blur-md rounded-2xl p-1.5 border border-white/25 mb-5">
+        <button id="prevMonthBtn" type="button" class="px-3 py-2 rounded-xl hover:bg-white/20 active:scale-95 transition text-sm font-semibold flex items-center gap-1">
+          <span>‹</span> আগের মাস
+        </button>
+        <div class="text-center">
+          <p id="currentMonthLabel" class="font-bold text-sm sm:text-base tracking-wide">ডিসেম্বর 2026</p>
+          <p id="monthBadge" class="text-[11px] text-white/85">চলতি মাস</p>
+        </div>
+        <button id="nextMonthBtn" type="button" class="px-3 py-2 rounded-xl hover:bg-white/20 active:scale-95 transition text-sm font-semibold flex items-center gap-1">
+          পরের মাস <span>›</span>
+        </button>
+      </div>
+
+      <!-- ===== Balance Highlight ===== -->
+      <div class="relative z-10 text-center">
+        <p class="text-xs font-medium text-white/85 mb-1">অবশিষ্ট ব্যালেন্স (এই মাস)</p>
+        <p id="balanceAmount" class="text-3xl sm:text-4xl font-extrabold tracking-tight drop-shadow-sm">৳ 0</p>
+        <p id="savingRateText" class="text-xs text-white/85 mt-1.5">নতুন মাসে হিসাব 0 থেকে শুরু হয়</p>
+      </div>
+    </header>
+
+    <!-- ===== Main Content Area ===== -->
+    <main class="flex-1 px-4 -mt-5 relative z-20 space-y-5">
+
+      <!-- ===== 3 Summary Cards ===== -->
+      <section class="grid grid-cols-3 gap-2.5 sm:gap-3">
+        <!-- Total Income -->
+        <div class="surface-card rounded-2xl p-3 shadow-sm text-center">
+          <div class="w-8 h-8 mx-auto mb-1.5 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-base">
+            ↗
+          </div>
+          <p class="text-[11px] font-medium text-slate-500">মোট আয়</p>
+          <p id="totalIncome" class="text-sm sm:text-base font-extrabold text-emerald-600 mt-0.5 truncate">৳ 0</p>
+        </div>
+
+        <!-- Total Expense -->
+        <div class="surface-card rounded-2xl p-3 shadow-sm text-center">
+          <div class="w-8 h-8 mx-auto mb-1.5 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center text-base">
+            ↘
+          </div>
+          <p class="text-[11px] font-medium text-slate-500">মোট খরচ</p>
+          <p id="totalExpense" class="text-sm sm:text-base font-extrabold text-rose-600 mt-0.5 truncate">৳ 0</p>
+        </div>
+
+        <!-- Balance -->
+        <div class="surface-card rounded-2xl p-3 shadow-sm text-center">
+          <div class="w-8 h-8 mx-auto mb-1.5 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center text-base">
+            💼
+          </div>
+          <p class="text-[11px] font-medium text-slate-500">ব্যালেন্স</p>
+          <p id="cardBalance" class="text-sm sm:text-base font-extrabold text-slate-800 mt-0.5 truncate">৳ 0</p>
+        </div>
+      </section>
+
+      <!-- ===== Two Distinct Action Buttons (Separate Entry Options) ===== -->
+      <section class="grid grid-cols-2 gap-3">
+        <button id="openIncomeModalBtn" type="button"
+          class="flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl font-bold text-sm sm:text-base text-white shadow-md active:scale-95 transition bg-gradient-to-r from-emerald-500 to-teal-500 hover:brightness-105">
+          <span class="text-lg leading-none">+</span> আয় যোগ করুন
+        </button>
+
+        <button id="openExpenseModalBtn" type="button"
+          class="flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl font-bold text-sm sm:text-base text-white shadow-md active:scale-95 transition bg-gradient-to-r from-rose-500 to-orange-500 hover:brightness-105">
+          <span class="text-lg leading-none">−</span> খরচ যোগ করুন
+        </button>
+      </section>
+
+      <!-- ===== Interactive Visual Charts (Income vs Expense & Category Breakdown) ===== -->
+      <section class="surface-card rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="font-bold text-sm sm:text-base flex items-center gap-1.5">
+            <span>📊</span> মাসিক বিশ্লেষণ
+          </h2>
+          <span id="txCountBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">0 এন্ট্রি</span>
+        </div>
+
+        <!-- Income vs Expense Comparison Bar -->
+        <div>
+          <div class="flex justify-between text-xs font-semibold mb-1.5">
+            <span class="text-emerald-600">আয়: <span id="chartIncPct">0%</span></span>
+            <span class="text-rose-600">খরচ: <span id="chartExpPct">0%</span></span>
+          </div>
+          <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden flex">
+            <div id="incomeBar" class="h-full bg-gradient-to-r from-emerald-400 to-emerald-600 transition-all duration-500" style="width: 0%"></div>
+            <div id="expenseBar" class="h-full bg-gradient-to-r from-rose-400 to-rose-600 transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Expense Breakdown by Category -->
+        <div class="pt-2 border-t border-slate-100">
+          <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">ক্যাটাগরি অনুযায়ী খরচ</h3>
+          <div id="categoryChartContainer" class="space-y-2.5">
+            <!-- Dynamically filled -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Transaction List & Filter Tabs ===== -->
+      <section class="surface-card rounded-3xl p-4 sm:p-5 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <h2 class="font-bold text-sm sm:text-base flex items-center gap-1.5">
+            <span>🧾</span> লেনদেনের তালিকা
+          </h2>
+
+          <!-- Filter Tabs -->
+          <div class="inline-flex bg-slate-100 p-1 rounded-xl self-start sm:self-auto" role="tablist">
+            <button type="button" data-filter="all" class="filter-tab px-3.5 py-1.5 text-xs font-bold rounded-lg transition bg-white text-slate-900 shadow-sm">সব</button>
+            <button type="button" data-filter="income" class="filter-tab px-3.5 py-1.5 text-xs font-bold rounded-lg transition text-slate-500 hover:text-emerald-600">আয়</button>
+            <button type="button" data-filter="expense" class="filter-tab px-3.5 py-1.5 text-xs font-bold rounded-lg transition text-slate-500 hover:text-rose-600">খরচ</button>
+          </div>
+        </div>
+
+        <!-- List Items -->
+        <div id="transactionList" class="space-y-2.5">
+          <!-- Dynamically populated -->
+        </div>
+      </section>
+
+      <!-- ===== Backup / Restore Section (Safe for iPhone/Safari) ===== -->
+      <section class="surface-card rounded-3xl p-4 shadow-sm">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div>
+            <h3 class="text-xs font-bold text-slate-700 flex items-center gap-1.5"><span>💾</span> ডেটা ব্যাকআপ ও রিস্টোর</h3>
+            <p class="text-[11px] text-slate-500 mt-0.5">iPhone-এ নিরাপদে রাখতে JSON ব্যাকআপ নিন</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="exportBtn" type="button" class="px-3 py-2 text-xs font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 active:scale-95 transition">
+              ⬇ Export
+            </button>
+            <label for="importInput" class="cursor-pointer px-3 py-2 text-xs font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 active:scale-95 transition">
+              ⬆ Import
+            </label>
+            <input id="importInput" type="file" accept="application/json" class="hidden" />
+          </div>
+        </div>
+      </section>
+
+      <footer class="text-center text-[11px] text-slate-400 pt-1 pb-6">
+        প্রতি মাসের হিসাব আলাদাভাবে সংরক্ষিত হয় • Offline Ready
+      </footer>
+    </main>
+  </div>
+
+  <!-- ===== Separate Income Modal ===== -->
+  <div id="incomeModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-sm p-0 sm:p-4">
+    <div class="modal-sheet w-full max-w-md bg-white rounded-t-[2rem] sm:rounded-3xl p-5 sm:p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl font-bold">+</div>
+          <div>
+            <h3 class="text-lg font-extrabold text-emerald-700">আয় যোগ করুন</h3>
+            <p class="text-xs text-slate-500">নতুন Income এন্ট্রি সংরক্ষণ করুন</p>
+          </div>
+        </div>
+        <button type="button" data-close-modal="incomeModal" class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 flex items-center justify-center text-lg font-bold">×</button>
+      </div>
+
+      <form id="incomeForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">টাকার পরিমাণ (৳)</label>
+          <input id="incomeAmount" type="number" step="0.01" min="0.01" required placeholder="যেমন: 15000"
+            class="w-full px-4 py-3 rounded-2xl border border-emerald-200 bg-emerald-50/40 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-lg font-bold text-slate-800" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">আয়ের ক্যাটাগরি</label>
+          <div id="incomeCategoryGrid" class="grid grid-cols-3 gap-2">
+            <!-- Populated by JS -->
+          </div>
+          <input id="incomeCategory" type="hidden" value="বেতন" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1.5">তারিখ</label>
+            <input id="incomeDate" type="date" required
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm font-medium" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1.5">নোট (ঐচ্ছিক)</label>
+            <input id="incomeNote" type="text" placeholder="যেমন: অফিস বেতন"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm" />
+          </div>
+        </div>
+
+        <button type="submit"
+          class="w-full py-3.5 rounded-2xl font-bold text-white bg-gradient-to-r from-emerald-500 to-teal-500 shadow-lg hover:brightness-105 active:scale-[0.98] transition">
+          ✓ আয় সংরক্ষণ করুন
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== Separate Expense Modal ===== -->
+  <div id="expenseModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-sm p-0 sm:p-4">
+    <div class="modal-sheet w-full max-w-md bg-white rounded-t-[2rem] sm:rounded-3xl p-5 sm:p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-xl font-bold">−</div>
+          <div>
+            <h3 class="text-lg font-extrabold text-rose-700">খরচ যোগ করুন</h3>
+            <p class="text-xs text-slate-500">নতুন Expense এন্ট্রি সংরক্ষণ করুন</p>
+          </div>
+        </div>
+        <button type="button" data-close-modal="expenseModal" class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 flex items-center justify-center text-lg font-bold">×</button>
+      </div>
+
+      <form id="expenseForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">টাকার পরিমাণ (৳)</label>
+          <input id="expenseAmount" type="number" step="0.01" min="0.01" required placeholder="যেমন: 450"
+            class="w-full px-4 py-3 rounded-2xl border border-rose-200 bg-rose-50/40 focus:outline-none focus:ring-2 focus:ring-rose-500 text-lg font-bold text-slate-800" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">খরচের ক্যাটাগরি</label>
+          <div id="expenseCategoryGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-2 max-h-56 overflow-y-auto pr-1">
+            <!-- Populated by JS -->
+          </div>
+          <input id="expenseCategory" type="hidden" value="খাবার" />
+          <div class="mt-3 rounded-xl border border-dashed border-rose-200 bg-rose-50/50 p-3 space-y-2">
+            <p class="text-xs font-bold text-slate-700">➕ নিজের ক্যাটাগরি যোগ করুন</p>
+            <div class="grid grid-cols-[1fr_82px] gap-2">
+              <input id="newExpenseCategoryName" type="text" maxlength="24" placeholder="ক্যাটাগরির নাম লিখুন" class="min-w-0 px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-rose-400" />
+              <select id="newExpenseCategoryEmoji" class="px-2 py-2 rounded-xl border border-slate-200 bg-white text-lg" aria-label="ক্যাটাগরি আইকন">
+                <option>📌</option><option>⛽</option><option>🏍️</option><option>🛢️</option><option>🌸</option><option>🌼</option><option>🍔</option><option>☕</option><option>🚗</option><option>🛠️</option><option>📱</option><option>🏠</option><option>💊</option><option>🎁</option>
+              </select>
+            </div>
+            <button id="addExpenseCategoryBtn" type="button" class="w-full py-2 rounded-xl bg-rose-100 text-rose-700 text-xs font-bold">ক্যাটাগরি যোগ করুন</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1.5">তারিখ</label>
+            <input id="expenseDate" type="date" required
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-rose-500 text-sm font-medium" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1.5">নোট (ঐচ্ছিক)</label>
+            <input id="expenseNote" type="text" placeholder="যেমন: দুপুরের খাবার"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-rose-500 text-sm" />
+          </div>
+        </div>
+
+        <button type="submit"
+          class="w-full py-3.5 rounded-2xl font-bold text-white bg-gradient-to-r from-rose-500 to-orange-500 shadow-lg hover:brightness-105 active:scale-[0.98] transition">
+          ✓ খরচ সংরক্ষণ করুন
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== Custom Delete Confirmation Modal (No browser confirm()) ===== -->
+  <div id="deleteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="modal-sheet w-full max-w-xs bg-white rounded-3xl p-5 shadow-2xl text-center">
+      <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-2xl">🗑️</div>
+      <h3 class="font-extrabold text-base text-slate-800">এন্ট্রিটি মুছে ফেলবেন?</h3>
+      <p class="text-xs text-slate-500 mt-1 mb-5">মুছে ফেললে এটি আর ফিরিয়ে আনা যাবে না।</p>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="cancelDeleteBtn" type="button" class="py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm hover:bg-slate-200">বাতিল</button>
+        <button id="confirmDeleteBtn" type="button" class="py-2.5 rounded-xl bg-rose-500 text-white font-bold text-sm hover:bg-rose-600">মুছে ফেলুন</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Settings Modal ===== -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-sm p-0 sm:p-4">
+    <div class="modal-sheet w-full max-w-md bg-white rounded-t-[2rem] sm:rounded-3xl p-5 shadow-2xl max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-5">
+        <div><h3 class="text-lg font-extrabold text-slate-800">⚙️ সেটিংস</h3><p class="text-xs text-slate-500">অ্যাপের পছন্দ ও ডেটা নিয়ন্ত্রণ</p></div>
+        <button type="button" data-close-modal="settingsModal" class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 text-lg font-bold">×</button>
+      </div>
+      <div class="mb-5">
+        <h4 class="text-sm font-bold text-slate-700 mb-3">🎨 অ্যাপের থিম পরিবর্তন</h4>
+        <div class="grid grid-cols-2 gap-3">
+          <button type="button" data-theme-select="ocean" class="theme-choice border rounded-xl p-3 text-sm font-bold text-slate-700">🌊 Ocean</button>
+          <button type="button" data-theme-select="sunset" class="theme-choice border rounded-xl p-3 text-sm font-bold text-slate-700">🌅 Sunset</button>
+          <button type="button" data-theme-select="emerald" class="theme-choice border rounded-xl p-3 text-sm font-bold text-slate-700">🌿 Emerald</button>
+          <button type="button" data-theme-select="royal" class="theme-choice border rounded-xl p-3 text-sm font-bold text-slate-700">👑 Royal</button>
+        </div>
+      </div>
+      <div class="border-t border-slate-100 pt-4">
+        <h4 class="text-sm font-bold text-rose-600 mb-1">🗑️ সব ডেটা মুছে ফেলুন</h4>
+        <p class="text-xs text-slate-500 mb-3">এই অপশনটি সব আয়-ব্যয়ের হিসাব স্থায়ীভাবে মুছে দেবে। আগে প্রয়োজন হলে Export দিয়ে ব্যাকআপ নিন।</p>
+        <button id="clearAllDataBtn" type="button" class="w-full py-3 rounded-xl bg-rose-600 text-white font-bold text-sm">সব হিসাব মুছে ফেলুন</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== About Modal ===== -->
+  <div id="aboutModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-sm p-0 sm:p-4">
+    <div class="modal-sheet w-full max-w-md bg-white rounded-t-[2rem] sm:rounded-3xl p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <div><h3 class="text-lg font-extrabold text-slate-800">ℹ️ অ্যাপ সম্পর্কে</h3><p class="text-xs text-slate-500">আমার হিসাব</p></div>
+        <button type="button" data-close-modal="aboutModal" class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 text-lg font-bold">×</button>
+      </div>
+      <div class="rounded-2xl p-4 bg-slate-50 border border-slate-100 space-y-2 text-sm text-slate-700">
+        <h4 class="text-base font-extrabold text-slate-900">FastFix</h4>
+        <p>Rampur Bazar, Sharsha, Jashore</p>
+        <p>Phone: <a class="font-bold text-sky-600" href="tel:01912370716">01912-370716</a></p>
+        <p>WhatsApp: <a class="font-bold text-emerald-600" href="https://wa.me/8801880426397" target="_blank" rel="noopener">01880-426397</a></p>
+      </div>
+      <p class="text-[11px] text-center text-slate-400 mt-4">আমার হিসাব • ব্যক্তিগত আয়-ব্যয়ের হিসাব রাখার অ্যাপ</p>
+    </div>
+  </div>
+
+  <!-- ===== Clear All Confirmation Modal ===== -->
+  <div id="clearAllModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="modal-sheet w-full max-w-xs bg-white rounded-3xl p-5 shadow-2xl text-center">
+      <div class="text-3xl mb-2">⚠️</div><h3 class="font-extrabold text-base text-slate-800">সব ডেটা মুছে ফেলবেন?</h3>
+      <p class="text-xs text-slate-500 mt-2 mb-5">এই কাজটি আর ফিরিয়ে আনা যাবে না।</p>
+      <div class="grid grid-cols-2 gap-2"><button id="cancelClearAllBtn" type="button" class="py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">বাতিল</button><button id="confirmClearAllBtn" type="button" class="py-2.5 rounded-xl bg-rose-600 text-white font-bold text-sm">হ্যাঁ, মুছুন</button></div>
+    </div>
+  </div>
+
+  <!-- ===== Toast Notification ===== -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4">
+    <div id="toastInner" class="px-4 py-2.5 rounded-2xl bg-slate-900 text-white text-xs font-bold shadow-xl flex items-center gap-2 whitespace-nowrap"></div>
+  </div>
+
+  <script>
+    // ===== Configuration & Constants =====
+    const STORAGE_KEY = 'amar_hisab_transactions_v1';
+    const THEME_KEY = 'amar_hisab_theme_v1';
+    const CUSTOM_EXPENSE_CATEGORIES_KEY = 'amar_hisab_custom_expense_categories_v1';
+
+    const BN_MONTHS = [
+      'জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন',
+      'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'
+    ];
+
+    const INCOME_CATEGORIES = [
+      { name: 'বেতন', emoji: '💼' },
+      { name: 'ব্যবসা', emoji: '🏪' },
+      { name: 'বোনাস', emoji: '🎉' },
+      { name: 'ফ্রিল্যান্সিং', emoji: '💻' },
+      { name: 'উপহার', emoji: '🎁' },
+      { name: 'অন্যান্য', emoji: '✨' }
+    ];
+
+    const DEFAULT_EXPENSE_CATEGORIES = [
+      { name: 'খাবার', emoji: '🍽️' },
+      { name: 'বাজার', emoji: '🛒' },
+      { name: 'যাতায়াত', emoji: '🚌' },
+      { name: 'ফুয়েল', emoji: '⛽' },
+      { name: 'বাইক', emoji: '🏍️' },
+      { name: 'বাইক অয়েল', emoji: '🛢️' },
+      { name: 'বাসা ভাড়া', emoji: '🏠' },
+      { name: 'বিদ্যুৎ বিল', emoji: '💡' },
+      { name: 'ইন্টারনেট', emoji: '🌐' },
+      { name: 'মোবাইল রিচার্জ', emoji: '📱' },
+      { name: 'চিকিৎসা', emoji: '💊' },
+      { name: 'শিক্ষা', emoji: '📚' },
+      { name: 'কেনাকাটা', emoji: '🛍️' },
+      { name: 'বিনোদন', emoji: '🎬' },
+      { name: 'মেরামত', emoji: '🛠️' },
+      { name: 'অন্যান্য', emoji: '📌' }
+    ];
+    let CUSTOM_EXPENSE_CATEGORIES = [];
+    function getExpenseCategories() {
+      return [...DEFAULT_EXPENSE_CATEGORIES, ...CUSTOM_EXPENSE_CATEGORIES];
+    }
+    function loadCustomExpenseCategories() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(CUSTOM_EXPENSE_CATEGORIES_KEY) || '[]');
+        CUSTOM_EXPENSE_CATEGORIES = Array.isArray(saved) ? saved.filter(c => c && typeof c.name === 'string' && c.name.trim()).slice(0, 50) : [];
+      } catch (e) { CUSTOM_EXPENSE_CATEGORIES = []; }
+    }
+    function saveCustomExpenseCategories() {
+      try { localStorage.setItem(CUSTOM_EXPENSE_CATEGORIES_KEY, JSON.stringify(CUSTOM_EXPENSE_CATEGORIES)); } catch (e) {}
+    }
+
+    const CATEGORY_COLORS = [
+      '#f43f5e', '#f97316', '#eab308', '#8b5cf6', '#0ea5e9', '#14b8a6', '#ec4899', '#64748b'
+    ];
+
+    // ===== App State =====
+    let transactions = [];
+    let selectedMonth = getTodayMonthStr(); // YYYY-MM
+    let activeFilter = 'all'; // all | income | expense
+    let pendingDeleteId = null;
+
+    // ===== Helper Functions =====
+    function getTodayDateStr() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getTodayMonthStr() {
+      return getTodayDateStr().slice(0, 7);
+    }
+
+    function shiftMonth(ym, delta) {
+      const [y, m] = ym.split('-').map(Number);
+      const date = new Date(y, m - 1 + delta, 1);
+      const ny = date.getFullYear();
+      const nm = String(date.getMonth() + 1).padStart(2, '0');
+      return `${ny}-${nm}`;
+    }
+
+    function formatMonthLabel(ym) {
+      const [y, m] = ym.split('-').map(Number);
+      return `${BN_MONTHS[m - 1]} ${y}`;
+    }
+
+    function formatCurrency(num) {
+      const absVal = Math.abs(Number(num) || 0);
+      const formatted = absVal.toLocaleString('en-IN', {
+        minimumFractionDigits: absVal % 1 === 0 ? 0 : 2,
+        maximumFractionDigits: 2
+      });
+      return `${num < 0 ? '- ' : ''}৳ ${formatted}`;
+    }
+
+    function getCategoryEmoji(type, name) {
+      const list = type === 'income' ? INCOME_CATEGORIES : getExpenseCategories();
+      const found = list.find(c => c.name === name);
+      return found ? found.emoji : (type === 'income' ? '💰' : '💸');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const inner = document.getElementById('toastInner');
+      inner.textContent = message;
+      toast.classList.remove('opacity-0', 'translate-y-4');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-4');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+
+    // ===== Storage =====
+    function loadTransactions() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          // পুরোনো নমুনা/ডেমো হিসাব বাদ দিয়ে শুধু ব্যবহারকারীর আসল এন্ট্রি রাখুন
+          transactions = Array.isArray(parsed) ? parsed.filter(x => x && !String(x.id || '').startsWith('demo-')) : [];
+          saveTransactions();
+        } else {
+          // নতুন ইনস্টল: কোনো নমুনা টাকা বা লেনদেন নয়
+          transactions = [];
+          saveTransactions();
+        }
+      } catch (e) {
+        console.error('Failed to load transactions:', e);
+        transactions = [];
+      }
+    }
+
+    function saveTransactions() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
+      } catch (e) {
+        showToast('⚠️ ডেটা সেভ করতে সমস্যা হয়েছে');
+      }
+    }
+
+    // ===== Theme Switcher =====
+    function applyTheme(theme) {
+      const valid = ['ocean', 'sunset', 'emerald', 'royal'].includes(theme) ? theme : 'ocean';
+      document.documentElement.setAttribute('data-theme', valid);
+      try {
+        localStorage.setItem(THEME_KEY, valid);
+      } catch (e) {}
+      document.querySelectorAll('[data-theme-select]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.themeSelect === valid);
+        if (btn.classList.contains('theme-choice')) {
+          btn.style.borderColor = btn.dataset.themeSelect === valid ? 'var(--primary)' : 'var(--border)';
+          btn.style.background = btn.dataset.themeSelect === valid ? 'var(--accent-soft)' : '#fff';
+        }
+      });
+    }
+
+    // ===== Category Pickers inside Modals =====
+    function renderCategoryPickers() {
+      const incGrid = document.getElementById('incomeCategoryGrid');
+      const incInput = document.getElementById('incomeCategory');
+      incGrid.innerHTML = INCOME_CATEGORIES.map((cat, idx) => `
+        <button type="button" data-inc-cat="${cat.name}"
+          class="inc-cat-btn flex flex-col items-center justify-center p-2 rounded-xl border text-xs font-semibold transition ${idx === 0 ? 'bg-emerald-100 border-emerald-500 text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-600'}">
+          <span class="text-lg mb-0.5">${cat.emoji}</span>
+          <span>${cat.name}</span>
+        </button>
+      `).join('');
+
+      incGrid.querySelectorAll('.inc-cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          incInput.value = btn.dataset.incCat;
+          incGrid.querySelectorAll('.inc-cat-btn').forEach(b => {
+            b.className = 'inc-cat-btn flex flex-col items-center justify-center p-2 rounded-xl border text-xs font-semibold transition bg-slate-50 border-slate-200 text-slate-600';
+          });
+          btn.className = 'inc-cat-btn flex flex-col items-center justify-center p-2 rounded-xl border text-xs font-semibold transition bg-emerald-100 border-emerald-500 text-emerald-800';
+        });
+      });
+
+      const expGrid = document.getElementById('expenseCategoryGrid');
+      const expInput = document.getElementById('expenseCategory');
+      const expenseCategories = getExpenseCategories();
+      expGrid.innerHTML = expenseCategories.map((cat, idx) => `
+        <button type="button" data-exp-cat="${cat.name}"
+          class="exp-cat-btn flex flex-col items-center justify-center p-2 rounded-xl border text-[11px] font-semibold transition ${idx === 0 ? 'bg-rose-100 border-rose-500 text-rose-800' : 'bg-slate-50 border-slate-200 text-slate-600'}">
+          <span class="text-lg mb-0.5">${cat.emoji}</span>
+          <span>${cat.name}</span>
+        </button>
+      `).join('');
+
+      expGrid.querySelectorAll('.exp-cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          expInput.value = btn.dataset.expCat;
+          expGrid.querySelectorAll('.exp-cat-btn').forEach(b => {
+            b.className = 'exp-cat-btn flex flex-col items-center justify-center p-2 rounded-xl border text-[11px] font-semibold transition bg-slate-50 border-slate-200 text-slate-600';
+          });
+          btn.className = 'exp-cat-btn flex flex-col items-center justify-center p-2 rounded-xl border text-[11px] font-semibold transition bg-rose-100 border-rose-500 text-rose-800';
+        });
+      });
+
+      const addCategoryBtn = document.getElementById('addExpenseCategoryBtn');
+      addCategoryBtn.onclick = () => {
+        const nameInput = document.getElementById('newExpenseCategoryName');
+        const emojiInput = document.getElementById('newExpenseCategoryEmoji');
+        const name = nameInput.value.trim();
+        if (!name) { showToast('ক্যাটাগরির নাম লিখুন'); nameInput.focus(); return; }
+        if (getExpenseCategories().some(c => c.name.toLocaleLowerCase() === name.toLocaleLowerCase())) {
+          showToast('এই ক্যাটাগরিটি আগে থেকেই আছে'); return;
+        }
+        if (CUSTOM_EXPENSE_CATEGORIES.length >= 50) { showToast('সর্বোচ্চ ৫০টি নিজের ক্যাটাগরি যোগ করা যাবে'); return; }
+        const category = { name, emoji: emojiInput.value || '📌' };
+        CUSTOM_EXPENSE_CATEGORIES.push(category);
+        saveCustomExpenseCategories();
+        renderCategoryPickers();
+        document.getElementById('expenseCategory').value = name;
+        const selected = [...document.querySelectorAll('.exp-cat-btn')].find(b => b.dataset.expCat === name);
+        if (selected) selected.click();
+        nameInput.value = '';
+        showToast('✅ নতুন ক্যাটাগরি যোগ হয়েছে');
+      };
+    }
+
+    // ===== Render Dashboard =====
+    function render() {
+      const todayMonth = getTodayMonthStr();
+      document.getElementById('currentMonthLabel').textContent = formatMonthLabel(selectedMonth);
+      document.getElementById('monthBadge').textContent =
+        selectedMonth === todayMonth ? 'চলতি মাস' : (selectedMonth > todayMonth ? 'ভবিষ্যৎ মাস (0 থেকে শুরু)' : 'আগের মাস');
+
+      // Filter strictly by selectedMonth (YYYY-MM)
+      const monthItems = transactions
+        .filter(item => typeof item.date === 'string' && item.date.startsWith(selectedMonth))
+        .sort((a, b) => b.date.localeCompare(a.date) || String(b.id).localeCompare(String(a.id)));
+
+      const totalIncome = monthItems
+        .filter(x => x.type === 'income')
+        .reduce((sum, x) => sum + Number(x.amount), 0);
+      const totalExpense = monthItems
+        .filter(x => x.type === 'expense')
+        .reduce((sum, x) => sum + Number(x.amount), 0);
+      const balance = totalIncome - totalExpense;
+
+      // Update Summary
+      document.getElementById('balanceAmount').textContent = formatCurrency(balance);
+      document.getElementById('totalIncome').textContent = formatCurrency(totalIncome);
+      document.getElementById('totalExpense').textContent = formatCurrency(totalExpense);
+      const cardBal = document.getElementById('cardBalance');
+      cardBal.textContent = formatCurrency(balance);
+      cardBal.className = `text-sm sm:text-base font-extrabold mt-0.5 truncate ${balance < 0 ? 'text-rose-600' : 'text-slate-800'}`;
+
+      const savingRateEl = document.getElementById('savingRateText');
+      if (totalIncome === 0 && totalExpense === 0) {
+        savingRateEl.textContent = 'এই মাসে এখনো কোনো এন্ট্রি নেই (0 থেকে শুরু)';
+      } else if (totalIncome > 0) {
+        const rate = Math.round(((totalIncome - totalExpense) / totalIncome) * 100);
+        savingRateEl.textContent = rate >= 0 ? `সঞ্চয়ের হার: ${rate}%` : `আয়ের চেয়ে খরচ বেশি (${Math.abs(rate)}%)`;
+      } else {
+        savingRateEl.textContent = 'এই মাসে শুধু খরচ যোগ করা হয়েছে';
+      }
+
+      document.getElementById('txCountBadge').textContent = `${monthItems.length} এন্ট্রি`;
+
+      // Update Income vs Expense Bar
+      const grandTotal = totalIncome + totalExpense;
+      const incPct = grandTotal > 0 ? Math.round((totalIncome / grandTotal) * 100) : 0;
+      const expPct = grandTotal > 0 ? 100 - incPct : 0;
+      document.getElementById('chartIncPct').textContent = `${incPct}%`;
+      document.getElementById('chartExpPct').textContent = `${expPct}%`;
+      document.getElementById('incomeBar').style.width = `${incPct}%`;
+      document.getElementById('expenseBar').style.width = `${expPct}%`;
+
+      // Update Category Breakdown (Expense)
+      const catContainer = document.getElementById('categoryChartContainer');
+      const expItems = monthItems.filter(x => x.type === 'expense');
+      if (expItems.length === 0) {
+        catContainer.innerHTML = `<p class="text-xs text-slate-400 text-center py-3">এই মাসে কোনো খরচের তথ্য নেই।</p>`;
+      } else {
+        const map = {};
+        expItems.forEach(item => {
+          map[item.category] = (map[item.category] || 0) + Number(item.amount);
+        });
+        const sortedCats = Object.entries(map).sort((a, b) => b[1] - a[1]);
+        catContainer.innerHTML = sortedCats.map(([cat, amt], i) => {
+          const pct = totalExpense > 0 ? Math.round((amt / totalExpense) * 100) : 0;
+          const color = CATEGORY_COLORS[i % CATEGORY_COLORS.length];
+          return `
+            <div>
+              <div class="flex items-center justify-between text-xs mb-1">
+                <span class="font-semibold text-slate-700">${getCategoryEmoji('expense', cat)} ${escapeHtml(cat)}</span>
+                <span class="font-bold text-slate-600">${formatCurrency(amt)} <span class="text-slate-400 font-medium">(${pct}%)</span></span>
+              </div>
+              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-500" style="width:${pct}%; background-color:${color};"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Render Filtered Transaction List
+      const filtered = activeFilter === 'all'
+        ? monthItems
+        : monthItems.filter(x => x.type === activeFilter);
+
+      const listEl = document.getElementById('transactionList');
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="text-center py-8 px-4 rounded-2xl bg-slate-50 border border-dashed border-slate-200">
+            <p class="text-2xl mb-1.5">📭</p>
+            <p class="text-sm font-bold text-slate-600">কোনো লেনদেন পাওয়া যায়নি</p>
+            <p class="text-xs text-slate-400 mt-0.5">উপরের বাটন থেকে নতুন আয় বা খরচ যোগ করুন।</p>
+          </div>
+        `;
+      } else {
+        listEl.innerHTML = filtered.map(item => {
+          const isInc = item.type === 'income';
+          const badgeBg = isInc ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700';
+          const amountColor = isInc ? 'text-emerald-600' : 'text-rose-600';
+          const sign = isInc ? '+' : '−';
+          return `
+            <div class="flex items-center justify-between gap-3 p-3 rounded-2xl border border-slate-100 bg-slate-50/70 hover:bg-white transition">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 shrink-0 rounded-xl ${badgeBg} flex items-center justify-center text-lg">
+                  ${getCategoryEmoji(item.type, item.category)}
+                </div>
+                <div class="min-w-0">
+                  <p class="text-sm font-bold text-slate-800 truncate">${escapeHtml(item.category)}</p>
+                  <p class="text-[11px] text-slate-500 truncate">
+                    ${escapeHtml(item.date)}${item.note ? ` • ${escapeHtml(item.note)}` : ''}
+                  </p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-sm font-extrabold ${amountColor}">${sign} ${formatCurrency(item.amount)}</span>
+                <button type="button" data-delete-id="${escapeHtml(item.id)}" title="মুছে ফেলুন"
+                  class="w-8 h-8 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center transition">
+                  🗑️
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        listEl.querySelectorAll('[data-delete-id]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            pendingDeleteId = btn.dataset.deleteId;
+            openModal('deleteModal');
+          });
+        });
+      }
+    }
+
+    // ===== Modal Controls =====
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    // ===== Event Wiring =====
+    function initEvents() {
+      document.getElementById('openSettingsBtn').addEventListener('click', () => openModal('settingsModal'));
+      document.getElementById('openAboutBtn').addEventListener('click', () => openModal('aboutModal'));
+      document.getElementById('clearAllDataBtn').addEventListener('click', () => openModal('clearAllModal'));
+      document.getElementById('cancelClearAllBtn').addEventListener('click', () => closeModal('clearAllModal'));
+      document.getElementById('confirmClearAllBtn').addEventListener('click', () => {
+        transactions = [];
+        saveTransactions();
+        selectedMonth = getTodayMonthStr();
+        activeFilter = 'all';
+        closeModal('clearAllModal');
+        closeModal('settingsModal');
+        render();
+        showToast('🗑️ সব হিসাব মুছে ফেলা হয়েছে');
+      });
+
+      // Theme buttons
+      document.querySelectorAll('[data-theme-select]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          applyTheme(btn.dataset.themeSelect);
+          showToast('🎨 থিম পরিবর্তন করা হয়েছে');
+        });
+      });
+
+      // Month Navigation
+      document.getElementById('prevMonthBtn').addEventListener('click', () => {
+        selectedMonth = shiftMonth(selectedMonth, -1);
+        render();
+      });
+      document.getElementById('nextMonthBtn').addEventListener('click', () => {
+        selectedMonth = shiftMonth(selectedMonth, 1);
+        render();
+      });
+
+      // Open separate modals
+      document.getElementById('openIncomeModalBtn').addEventListener('click', () => {
+        document.getElementById('incomeDate').value = getTodayDateStr();
+        openModal('incomeModal');
+        setTimeout(() => document.getElementById('incomeAmount').focus(), 100);
+      });
+
+      document.getElementById('openExpenseModalBtn').addEventListener('click', () => {
+        document.getElementById('expenseDate').value = getTodayDateStr();
+        openModal('expenseModal');
+        setTimeout(() => document.getElementById('expenseAmount').focus(), 100);
+      });
+
+      // Close modal buttons & backdrop click
+      document.querySelectorAll('[data-close-modal]').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+      });
+      ['incomeModal', 'expenseModal', 'deleteModal', 'settingsModal', 'aboutModal', 'clearAllModal'].forEach(id => {
+        const el = document.getElementById(id);
+        el.addEventListener('click', (e) => {
+          if (e.target === el) closeModal(id);
+        });
+      });
+
+      // Income Form Submit
+      document.getElementById('incomeForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const amount = parseFloat(document.getElementById('incomeAmount').value);
+        const category = document.getElementById('incomeCategory').value || 'বেতন';
+        const date = document.getElementById('incomeDate').value || getTodayDateStr();
+        const note = document.getElementById('incomeNote').value.trim();
+
+        if (!amount || amount <= 0) return;
+
+        transactions.unshift({
+          id: `tx-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          type: 'income',
+          amount,
+          category,
+          date,
+          note
+        });
+        saveTransactions();
+        selectedMonth = date.slice(0, 7);
+        e.target.reset();
+        closeModal('incomeModal');
+        render();
+        showToast('✅ আয় সফলভাবে যোগ হয়েছে!');
+      });
+
+      // Expense Form Submit
+      document.getElementById('expenseForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const amount = parseFloat(document.getElementById('expenseAmount').value);
+        const category = document.getElementById('expenseCategory').value || 'খাবার';
+        const date = document.getElementById('expenseDate').value || getTodayDateStr();
+        const note = document.getElementById('expenseNote').value.trim();
+
+        if (!amount || amount <= 0) return;
+
+        transactions.unshift({
+          id: `tx-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          type: 'expense',
+          amount,
+          category,
+          date,
+          note
+        });
+        saveTransactions();
+        selectedMonth = date.slice(0, 7);
+        e.target.reset();
+        closeModal('expenseModal');
+        render();
+        showToast('✅ খরচ সফলভাবে যোগ হয়েছে!');
+      });
+
+      // Delete confirmation
+      document.getElementById('cancelDeleteBtn').addEventListener('click', () => {
+        pendingDeleteId = null;
+        closeModal('deleteModal');
+      });
+      document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
+        if (pendingDeleteId) {
+          transactions = transactions.filter(x => x.id !== pendingDeleteId);
+          saveTransactions();
+          pendingDeleteId = null;
+          closeModal('deleteModal');
+          render();
+          showToast('🗑️ এন্ট্রিটি মুছে ফেলা হয়েছে');
+        }
+      });
+
+      // Filter tabs
+      document.querySelectorAll('.filter-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          activeFilter = tab.dataset.filter;
+          document.querySelectorAll('.filter-tab').forEach(t => {
+            t.className = 'filter-tab px-3.5 py-1.5 text-xs font-bold rounded-lg transition text-slate-500';
+          });
+          tab.className = 'filter-tab px-3.5 py-1.5 text-xs font-bold rounded-lg transition bg-white text-slate-900 shadow-sm';
+          render();
+        });
+      });
+
+      // JSON Export
+      document.getElementById('exportBtn').addEventListener('click', () => {
+        try {
+          const payload = {
+            app: 'আমার হিসাব',
+            exportedAt: new Date().toISOString(),
+            transactions
+          };
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `amar-hisab-backup-${getTodayDateStr()}.json`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          showToast('📥 ব্যাকআপ ফাইল ডাউনলোড হয়েছে');
+        } catch (err) {
+          showToast('⚠️ ব্যাকআপ নেওয়া যায়নি');
+        }
+      });
+
+      // JSON Import
+      document.getElementById('importInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            const list = Array.isArray(parsed) ? parsed : parsed.transactions;
+            if (!Array.isArray(list)) throw new Error('Invalid format');
+            transactions = list.filter(x => x && x.type && x.amount && x.date);
+            saveTransactions();
+            render();
+            showToast(`✅ ${transactions.length}টি এন্ট্রি রিস্টোর হয়েছে`);
+          } catch (err) {
+            showToast('⚠️ সঠিক JSON ব্যাকআপ ফাইল নির্বাচন করুন');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+    }
+
+    // ===== Initialize App =====
+    window.addEventListener('load', () => {
+      const savedTheme = (() => {
+        try { return localStorage.getItem(THEME_KEY) || 'ocean'; } catch (e) { return 'ocean'; }
+      })();
+      applyTheme(savedTheme);
+      loadTransactions();
+      loadCustomExpenseCategories();
+      renderCategoryPickers();
+      initEvents();
+      render();
+    });
+  </script>
+</body>
+</html>
